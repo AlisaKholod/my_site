@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёры и материалы — Алиса Холодилова</title>
+<meta name="description" content="Алиса Холодилова — системный аналитик, ментор. Мок-интервью, менторинг, обучение аналитиков, консультации по архитектуре и ТЗ. Бесплатный тренажёр к собеседованию.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F33C9'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Georgia' font-style='italic' text-anchor='middle' fill='%23FF9CC4'%3EА%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;family=Cormorant+Garamond:ital,wght@1,500;1,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F1F2EE}
+a{color:#1F33C9}a:hover{color:#14161F}
+button{font-family:inherit;cursor:pointer}
+.halftone{background-image:radial-gradient(#FF6FA8 38%,transparent 40%);background-size:14px 14px}
+.halftone-w{background-image:radial-gradient(rgba(255,255,255,.22) 30%,transparent 32%);background-size:12px 12px}
+
+.burger{display:none;background:#1F33C9;color:#fff;border:0;padding:10px 16px;font:600 15px Onest,sans-serif;min-height:44px;cursor:pointer}
+@media(max-width:820px){
+ .burger{display:inline-flex;align-items:center}
+ .menu{display:none !important;width:100%;flex-direction:column;align-items:flex-start !important;gap:14px !important;padding-top:8px}
+ .menu.open{display:flex !important}
+}
+@media(max-width:600px){
+ [style*="padding: 96px 40px"],[style*="padding: 72px 40px"],[style*="padding: 80px 40px"],[style*="padding: 18px 40px"],[style*="padding: 48px 40px"],[style*="padding: 0 40px"]{padding-left:18px !important;padding-right:18px !important}
+ [style*="padding: 96px 40px"]{padding-top:56px !important;padding-bottom:56px !important}
+ aside[style*="padding: 32px"]{padding:20px !important}
+}
+</style>
+<!-- Аналитика GoatCounter: замените ВАШЕ_ИМЯ на имя из goatcounter.com и уберите комментарий
+<script data-goatcounter="https://ВАШЕ_ИМЯ.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+-->
+</head>
+<body>
+<div style="font-family: Onest, system-ui, sans-serif; color: #14161F; background: #F1F2EE; min-height: 100vh">
+
+<header style="border-bottom: 1px solid #1F33C9">
+<nav aria-label="Разделы сайта" style="max-width: 1320px; margin: 0 auto; padding: 18px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="./" style="text-decoration: none; color: #14161F; font-weight: 800; font-size: 18px; letter-spacing: -0.01em">Алиса Холодилова<span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; color: #1F33C9"> — аналитик &amp; ментор</span></a>
+<button class="burger" type="button" aria-expanded="false" aria-controls="menu">Меню</button>
+<div id="menu" class="menu" style="display: flex; flex-wrap: wrap; align-items: center; gap: 26px; font-size: 15px; font-weight: 500">
+<a href="free.html" aria-current="page" style="text-decoration: none; color: #1F33C9; border-bottom: 2px solid #1F33C9; padding-bottom: 2px">Тренажёры</a>
+<a href="about.html" style="text-decoration: none; color: #14161F">Обо мне</a>
+<a href="experience.html" style="text-decoration: none; color: #14161F">Опыт</a>
+<a href="services.html" style="text-decoration: none; color: #14161F">Услуги и цены</a>
+<a href="#contact" style="text-decoration: none; background: #1F33C9; color: #FFFFFF; padding: 12px 20px; font-weight: 600">Связаться →</a>
+</div>
+</nav>
+</header>
+
+<section id="free" style="border-bottom: 1px solid #1F33C9">
+<div style="max-width: 1320px; margin: 0 auto; padding: 96px 40px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 760px">
+<h2 style="margin: 0; font-weight: 700; font-size: clamp(34px, 4.2vw, 64px); letter-spacing: -0.035em; line-height: 1">Потренируйтесь <span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; color: #1F33C9">бесплатно</span></h2>
+<p style="margin: 0; color: #383B48; font-size: 18px; line-height: 1.55">Интерактивные тренажёры и материалы для системных аналитиков — для подготовки к собеседованию и работы.</p>
+</div>
+</div>
+
+<a href="trainer/" data-goatcounter-click="trainer-open" style="text-decoration: none; color: #FFFFFF; background: #1A0D12; display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding: 36px; box-shadow: 8px 8px 0 #FF6FA8">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 10px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 12px"><span style="background: #FF6FA8; color: #14161F; padding: 4px 10px">ТРЕНАЖЁР · ДОСТУПЕН</span><span style="border: 1px solid #F0C36A; color: #F0C36A; padding: 3px 10px">REST · API · ПЛАТЕЖИ</span></div>
+<div style="font-weight: 800; font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em; line-height: 1.05">Кинотеатр: купите билет и ответьте интервьюеру</div>
+<div style="color: #E6D9C6; line-height: 1.55; font-size: 17px">Живой макет сайта кинотеатра: на каждом шаге покупки — вопросы с собеседования. Какой метод у «Забронировать»? Как не продать одно место двоим? Что делать, если webhook не пришёл? Разбор с ответами, теорией и подводными камнями.</div>
+<span style="align-self: flex-start; background: #C8162F; color: #FFFFFF; font-weight: 700; padding: 14px 22px">Открыть тренажёр →</span>
+</div>
+<div aria-hidden="true" style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 20px; background: #24121A; border: 1px solid #4A2532">
+<div style="width: 80%; height: 22px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #F4EAD6; opacity: 0.8; margin-bottom: 10px"></div>
+<div style="display: flex; gap: 5px"><span style="width: 22px; height: 18px; background: #5A3442"></span><span style="width: 22px; height: 18px; background: #5A3442"></span><span style="width: 22px; height: 18px; background: #3A242C"></span><span style="width: 22px; height: 18px; background: #5A3442"></span><span style="width: 22px; height: 18px; background: #5A3442"></span><span style="width: 22px; height: 18px; background: #5A3442"></span></div>
+<div style="display: flex; gap: 5px"><span style="width: 22px; height: 18px; background: #5A3442"></span><span style="width: 22px; height: 18px; background: #5FBF8A"></span><span style="width: 22px; height: 18px; background: #5FBF8A"></span><span style="width: 22px; height: 18px; background: #3A242C"></span><span style="width: 22px; height: 18px; background: #5A3442"></span><span style="width: 22px; height: 18px; background: #5A3442"></span></div>
+<div style="display: flex; gap: 5px; position: relative"><span style="width: 22px; height: 18px; background: #6B4C2A"></span><span style="width: 22px; height: 18px; background: #6B4C2A"></span><span style="width: 22px; height: 18px; background: #6B4C2A"></span><span style="width: 22px; height: 18px; background: #6B4C2A"></span><span style="width: 22px; height: 18px; background: #6B4C2A"></span><span style="width: 22px; height: 18px; background: #6B4C2A"></span></div>
+<div style="margin-top: 12px; display: flex; gap: 8px; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F4EAD6"><span style="width: 22px; height: 22px; border-radius: 50%; background: #F0C36A; color: #1A0D12; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">?</span>POST /sessions/:id/holds</div>
+</div>
+</a>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; border: 1px dashed #1F33C9; padding: 18px 20px; background: #FFFFFF">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #1F33C9; margin-right: 6px">СКОРО ПОЯВИТСЯ</span>
+<span style="font-weight: 600">Техрадар для аналитика</span><span aria-hidden="true" style="color: #B9BED3">·</span>
+<span style="font-weight: 600">Модель данных магазина</span><span aria-hidden="true" style="color: #B9BED3">·</span>
+<span style="font-weight: 600">Шаблоны: ТЗ, user story, API-метод, ADR</span><span aria-hidden="true" style="color: #B9BED3">·</span>
+<span style="font-weight: 600">Вопросы к собеседованию по уровням</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; border-top: 1px solid #B9BED3; padding-top: 24px">
+<span style="font-size: 17px">Хотите пройти настоящее собеседование и получить разбор?</span>
+<a href="services.html" style="font-weight: 700">Мок-интервью →</a>
+</div>
+</div>
+</section>
+
+<footer id="contact" style="background: #14161F; color: #FFFFFF">
+<div style="max-width: 1320px; margin: 0 auto; padding: 48px 40px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: flex-end; justify-content: space-between">
+<div style="font-weight: 800; font-size: 32px; letter-spacing: -0.03em">Начнём <span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; color: #FF9CC4">с разговора?</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 17px; font-weight: 600">
+<a href="https://t.me/KrahAnKrait" data-goatcounter-click="telegram" style="color: #FFFFFF">Telegram</a>
+<a href="https://www.linkedin.com/in/kholodilova-alisa-a70770a6/" data-goatcounter-click="linkedin" style="color: #FFFFFF">LinkedIn</a>
+<a href="mailto:alisa.kholodilova@gmail.com" data-goatcounter-click="email" style="color: #FFFFFF">Email</a>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.3); font-size: 14px; color: #B9BED3">
+<span><span style="color: #FF9CC4; font-family: 'IBM Plex Mono', monospace; font-size: 12px">РАБОТАЮ ОФИЦИАЛЬНО · </span>договор, акты и чеки в России и за рубежом; оплата в рублях или в удобной валюте</span>
+<span>Сайт собирает обезличенную статистику посещений без cookie · © 2026 Алиса Холодилова</span>
+</div>
+</div>
+</footer>
+
+</div>
+<script>
+{const b=document.querySelector('.burger'),m=document.querySelector('.menu');
+if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});}}
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кинотеатр: тренажёр СА</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тренажёр к собеседованию — живой сайт кинотеатра, в котором каждая деталь задаёт вопрос
+   IDEA: зрительный зал ночью — бордовый бархат, свет экрана, билетный корешок
+   PICTURE: сам макет сайта покупки, с пульсирующими «?» на элементах
+   COLOUR and TYPE: бордо #1a0d12, бархат #b3122e, экранный свет #f4ead6; Oswald + Inter, моно для API
+   LAYOUT: шапка с поиском, шаги покупки, экран шага; справа выезжает панель разбора */
+:root{color-scheme:dark;--bg:#1a0d12;--panel:#24121a;--card:#2e1720;--line:#4a2532;--ink:#f4ead6;--mut:#c9b8a8;--red:#c8162f;--red2:#e8384f;--gold:#f0c36a;--ok:#5fbf8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px max(4vw,16px);background:#12080c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{font:600 24px/1 Oswald,sans-serif;letter-spacing:.5px;color:var(--ink);background:none;border:0;padding:6px 2px}
+.logo b{color:var(--red2)}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+.search input{flex:1;background:none;border:0;outline:0;font-size:16px;padding:10px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.sel,.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px}
+.chip.on{background:var(--red);border-color:var(--red)}
+.btn{background:var(--red);border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:600}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.toggle input{width:20px;height:20px;accent-color:var(--red)}
+.steps{display:flex;gap:4px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.steps button{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--mut);min-height:44px}
+.steps button.on{color:var(--ink);border-color:var(--red2)}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+h1{font:600 clamp(30px,4vw,44px)/1.05 Oswald,sans-serif;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.screen{display:none}.screen.on{display:block}
+.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.mv{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.poster{aspect-ratio:3/4;position:relative;display:flex;align-items:flex-end;padding:14px;font:600 26px/1.05 Oswald,sans-serif}
+.poster small{position:absolute;top:12px;left:12px;font:600 12px Inter;background:#0008;padding:3px 8px;border-radius:6px}
+.mvb{padding:12px 14px 16px}
+.meta{color:var(--mut);font-size:13px;margin-bottom:10px}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.tm{background:#0000;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;white-space:nowrap}
+.tm:hover{border-color:var(--gold)}
+.tm span{display:block;font-size:11px;color:var(--mut);line-height:1}
+.tm.few{border-color:var(--gold)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.hall{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;overflow-x:auto}
+.scr{height:34px;margin:0 8% 26px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#f4ead6cc,#f4ead600);text-align:center;font-size:12px;color:#1a0d12;padding-top:6px;letter-spacing:.3px}
+.rows{display:grid;gap:7px;justify-content:center}
+.row{display:flex;gap:6px;align-items:center}
+.row i{width:22px;font-style:normal;font-size:12px;color:var(--mut);text-align:center}
+.st{width:28px;height:26px;border-radius:7px 7px 4px 4px;border:0;background:#5a3442;font-size:10px;color:#0000;padding:0}
+.st:hover{background:#7a4a5c}
+.st.vip{background:#6b4c2a}
+.st.sold{background:#3a242c;cursor:not-allowed;background-image:linear-gradient(45deg,transparent 45%,#ffffff22 45% 55%,transparent 55%)}
+.st.sel{background:var(--ok);color:#06140c}
+.gap{width:14px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:13px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{width:16px;height:14px;border-radius:4px;display:inline-block}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:96px}
+.side h3{font:600 20px Oswald,sans-serif;margin:0 0 10px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.line b{white-space:nowrap}
+.total{display:flex;justify-content:space-between;font:600 22px Oswald,sans-serif;margin:14px 0}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#3b1520;border:1px solid var(--red);border-radius:12px;padding:12px 16px;margin-bottom:20px}
+.timer b{font:600 26px Oswald,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:14px;max-width:560px}
+.form label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.form input{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;color:var(--ink)}
+.inl{display:flex;gap:8px}.inl input{flex:1}
+.msg{font-size:14px;color:var(--ok);min-height:20px}
+.gwpage{max-width:460px;background:#f6f7f9;color:#1b1f24;border-radius:16px;padding:24px;box-shadow:0 20px 60px #0008}
+.gwpage h2{margin:0 0 4px;font-size:18px}
+.gwpage .url{font:12px "JetBrains Mono",monospace;color:#5b6470;margin-bottom:18px}
+.gwpage input{width:100%;background:#fff;border:1px solid #cfd5dc;border-radius:8px;min-height:44px;padding:0 12px;margin-bottom:10px;color:#1b1f24}
+.gwpage .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gwpage .btn{width:100%;background:#2a5bd7;color:#fff}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 150px;max-width:640px;background:var(--ink);color:#1a0d12;border-radius:16px;overflow:hidden}
+.ticket .l{padding:22px}
+.ticket .r{border-left:2px dashed #1a0d1255;display:grid;place-items:center;padding:14px}
+.ticket h2{font:600 30px/1.05 Oswald,sans-serif;margin:0 0 8px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;padding:6px 12px;border-radius:99px;background:#fff1c7;color:#6b4a00;margin-bottom:16px}
+.status.paid{background:#d4f3e1;color:#0f5a32}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;animation:pulse 1s infinite}
+@media(max-width:600px){.ticket{grid-template-columns:1fr}.ticket .r{border-left:0;border-top:2px dashed #1a0d1255}}
+/* hotspots */
+[data-hint]{position:relative}
+.hall>.q{top:8px;right:8px}
+.q{position:absolute;top:-9px;right:-9px;z-index:5;width:24px;height:24px;border-radius:50%;border:2px solid var(--bg);background:var(--gold);color:#1a0d12;font:700 13px/1 Inter;display:grid;place-items:center;padding:0;box-shadow:0 0 0 0 #f0c36a99;animation:ring 2s infinite}
+body.nohints .q{display:none}
+@keyframes ring{70%{box-shadow:0 0 0 10px #f0c36a00}100%{box-shadow:0 0 0 0 #f0c36a00}}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.q,.dot{animation:none}}
+.tip{position:fixed;z-index:40;width:min(340px,calc(100vw - 24px));background:#fffaf0;color:#1a0d12;border-radius:12px;padding:14px 16px;box-shadow:0 14px 40px #000a;display:none;cursor:pointer}
+.tip.on{display:block}
+.tip h4{margin:0 0 6px;font:600 16px Oswald,sans-serif}
+.tip ul{margin:0;padding-left:18px;font-size:14px}
+.tip p{margin:10px 0 0;font-size:13px;color:#8a1022;font-weight:600}
+.ov{position:fixed;inset:0;background:#0009;z-index:50;display:none}
+.ov.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fffaf0;color:#1d1216;z-index:60;transform:translateX(100%);transition:transform .25s;overflow-y:auto;padding:22px 24px 60px}
+.drawer.on{transform:none}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dh h2{font:600 28px/1.05 Oswald,sans-serif;margin:0}
+.x{background:none;border:1px solid #d9c9b5;border-radius:10px;width:44px;height:44px;font-size:20px;flex:none}
+.blk{border:1px solid #e6d8c4;border-radius:12px;padding:14px 16px;margin-top:14px;background:#fff}
+.blk h3{margin:0 0 8px;font-size:13px;color:#8a1022;font-weight:700}
+.blk ol,.blk ul{margin:0;padding-left:20px}
+.blk li{margin:4px 0}
+.ep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:14px "JetBrains Mono",monospace;word-break:break-all}
+.m{font:700 12px Inter;padding:4px 8px;border-radius:6px;color:#fff;flex:none}
+.m.GET{background:#1f7a4c}.m.POST{background:#b86e00}.m.PUT,.m.PATCH{background:#2a5bd7}.m.DELETE{background:#b3122e}.m.none{background:#666}
+pre{background:#1d1216;color:#f4ead6;border-radius:8px;padding:10px 12px;font:12.5px/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:6px 0 0;white-space:pre}
+.sub{font-size:13px;color:#6d5a4c;margin:10px 0 2px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #eee2d0;padding:6px 6px;text-align:left;vertical-align:top}
+td:first-child{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.codes span{background:#f3e9da;border-radius:6px;padding:3px 8px;font-size:13px}
+.reveal{width:100%;margin-top:14px;background:#1d1216;color:#fffaf0;border:0;border-radius:10px;min-height:48px;font-weight:600}
+.pit li::marker{content:"⚠ "}
+.foot{margin-top:40px;font-size:13px;color:var(--mut)}
+</style>
+<!-- Аналитика GoatCounter: замените ВАШЕ_ИМЯ и уберите комментарий
+<script data-goatcounter="https://ВАШЕ_ИМЯ.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+-->
+</head>
+<body>
+<header class="top">
+  <div data-hint="rest"><button class="logo" id="logo">Кино<b>Хайфа</b></button></div>
+  <label class="search" data-hint="search"><span aria-hidden="true">🔍</span><input id="q" placeholder="Фильм, актёр, жанр…" aria-label="Поиск фильма"></label>
+  <div class="filters" data-hint="filters">
+    <select class="sel" aria-label="Город"><option>Хайфа</option><option>Тель-Авив</option><option>Кирьят-Бялик</option></select>
+    <button class="chip on" data-d>Сегодня</button><button class="chip" data-d>Завтра</button><button class="chip" data-d>Пт 4 дек</button>
+  </div>
+  <div data-hint="login"><button class="btn ghost">Войти</button></div>
+  <label class="toggle"><input type="checkbox" id="hints" checked> Подсказки</label>
+</header>
+<nav class="steps" id="steps"></nav>
+<main>
+  <section class="screen on" id="s0">
+    <h1>Афиша на сегодня</h1>
+    <p class="lead">Наведите на жёлтый «?», чтобы увидеть вопросы интервьюера. Нажмите на него, чтобы открыть разбор: метод, параметры, тело, теорию и подводные камни.</p>
+    <div class="movies" id="movies"></div>
+  </section>
+  <section class="screen" id="s1">
+    <h1 id="s1t">Выбор мест</h1>
+    <p class="lead" id="s1m"></p>
+    <div class="split">
+      <div class="hall" data-hint="seatmap">
+        <div class="scr">ЭКРАН</div>
+        <div class="rows" id="rows"></div>
+        <div class="legend" data-hint="seatpick"><span><b style="background:#5a3442"></b>Свободно, 42 ₪</span><span><b style="background:#6b4c2a"></b>VIP, 65 ₪</span><span><b style="background:#3a242c"></b>Занято</span><span><b style="background:var(--ok)"></b>Выбрано</span></div>
+      </div>
+      <aside class="side">
+        <h3>Ваш выбор</h3>
+        <div id="selList"><p class="meta">Выберите места на схеме зала</p></div>
+        <div class="total"><span>Итого</span><span id="sum">0 ₪</span></div>
+        <div data-hint="hold"><button class="btn" id="holdBtn" style="width:100%" disabled>Забронировать</button></div>
+      </aside>
+    </div>
+  </section>
+  <section class="screen" id="s2">
+    <h1>Оформление заказа</h1>
+    <div class="timer" data-hint="timer"><span>Места забронированы за вами ещё</span><b id="clock">15:00</b></div>
+    <div class="split">
+      <form class="form" id="orderForm">
+        <label data-hint="contacts">Email для билетов<input type="email" required value="anna@example.com"></label>
+        <label>Телефон<input type="tel" value="+972 50 000 0000"></label>
+        <label data-hint="promo">Промокод<span class="inl"><input id="promo" placeholder="KINO10"><button type="button" class="btn ghost" id="promoBtn">Применить</button></span></label>
+        <div class="msg" id="promoMsg"></div>
+        <div data-hint="pay"><button class="btn" type="submit" style="width:100%">Оплатить <span id="payAmt"></span></button></div>
+        <button class="btn ghost" type="button" id="back">← Изменить места</button>
+      </form>
+      <aside class="side"><h3>Заказ</h3><div id="sum2"></div></aside>
+    </div>
+  </section>
+  <section class="screen" id="s3">
+    <h1>Страница платёжного шлюза</h1>
+    <p class="lead">Это уже не наш сайт: пользователя перенаправили к платёжному провайдеру.</p>
+    <div class="gwpage" data-hint="gateway">
+      <h2>PayGate · Оплата заказа</h2>
+      <div class="url">https://pay.paygate.example/checkout/pi_8f3a…</div>
+      <input placeholder="Номер карты" aria-label="Номер карты" inputmode="numeric">
+      <div class="two"><input placeholder="ММ/ГГ" aria-label="Срок"><input placeholder="CVC" aria-label="CVC"></div>
+      <button class="btn" id="gwPay">Оплатить</button>
+    </div>
+  </section>
+  <section class="screen" id="s4">
+    <h1>Ваш билет</h1>
+    <div data-hint="status" style="display:inline-block"><span class="status" id="stat"><span class="dot"></span>PENDING_PAYMENT · ждём подтверждения банка…</span></div>
+    <div class="ticket">
+      <div class="l"><h2 id="tkTitle">Фильм</h2><div id="tkInfo" class="meta" style="color:#5a4750"></div><button class="btn" data-hint="refund" id="refund">Вернуть билет</button></div>
+      <div class="r"><svg id="qr" width="120" height="120" viewBox="0 0 21 21" aria-label="QR-код билета"></svg></div>
+    </div>
+    <p class="msg" id="refMsg"></p>
+  </section>
+  <div class="author" style="margin-top:48px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px">
+<div style="flex:1 1 380px"><div style="font:600 22px/1.15 Oswald,sans-serif;margin-bottom:6px">Хотите разобрать свои ответы с ментором?</div><div style="color:var(--mut)">Тренажёр подготовила Алиса Холодилова, Senior System Analyst. Провожу мок-интервью и менторинг для системных аналитиков.</div></div>
+<a class="btn ghost" href="../" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">← На сайт</a>
+<a class="btn" href="https://t.me/KrahAnKrait" data-goatcounter-click="trainer-telegram" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Написать в Telegram →</a>
+</div>
+<p class="foot">Учебный макет: фильмы, цены, URL и ответы API придуманы для тренировки.</p>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<script>
+{
+const H = {
+rest:{t:"Общая шпаргалка по REST",q:["Чем REST отличается от SOAP, gRPC, GraphQL?","Какие методы безопасные, а какие идемпотентные?","Какие коды ответа знаешь и когда какой?"],
+ a:null,
+ th:["REST — архитектурный стиль: ресурсы (существительные в URL), стандартные методы HTTP, stateless, кэшируемость, единый интерфейс.","Безопасные (не меняют состояние): GET, HEAD, OPTIONS. Идемпотентные (повтор даёт тот же результат): GET, PUT, DELETE, HEAD. POST не идемпотентен, PATCH — не гарантированно.","PUT — полная замена ресурса по известному id; PATCH — частичное изменение; POST — создание, когда id генерирует сервер, или действие/процесс.","2xx: 200 OK, 201 Created (+ Location), 202 Accepted (асинхронно), 204 No Content. 4xx: 400 невалидный запрос, 401 не аутентифицирован, 403 нет прав, 404 нет ресурса, 409 конфликт состояния, 410 Gone, 422 бизнес-валидация, 429 слишком много запросов. 5xx: 500, 502, 503, 504.","gRPC — бинарный protobuf, быстро, удобно между сервисами. GraphQL — клиент сам выбирает поля, удобно для витрин. SOAP — XML + WSDL, строгие контракты, легаси/банки.","Версионирование: /v1/ в URL или заголовок. Контракт описывается в OpenAPI (Swagger)."],
+ p:["Глаголы в URL (/getMovies) — анти-паттерн, действие задаёт метод.","Возвращать 200 с {error:…} в теле — плохо: ломает мониторинг и клиентов."]},
+search:{t:"Поиск фильма",q:["Какой тип запроса выбрать?","Что будет в параметрах?","Что будет в теле?","Что вернуть, если ничего не нашлось?","Как не завалить бэк запросами при вводе каждой буквы?"],
+ a:{m:"GET",u:"/api/v1/movies/search?q=дюна&city=haifa&date=2026-11-29&page=1&size=20",
+  pr:[["q","string, ≥2 символа","строка поиска"],["city","string","город или cinemaId"],["date","date, ISO 8601","день сеансов"],["page, size","int","пагинация (или cursor)"],["sort","string","popularity | title | rating"]],
+  b:"Тела нет — у GET тело не используется",
+  r:'200 OK\n{\n  "items": [\n    {"id": 101, "title": "Дюна 3", "ageRating": "12+",\n     "genres": ["sci-fi"], "posterUrl": "https://cdn…/101.webp"}\n  ],\n  "page": 1, "size": 20, "total": 1\n}',
+  c:["200 — в т.ч. пустой items: []","400 — q короче 2 символов","429 — rate limit"]},
+ th:["GET — безопасный и идемпотентный, его можно кэшировать (браузер, CDN, Redis).","Фильтры, сортировка, пагинация → query-параметры. Идентификатор ресурса → path (/movies/101).","Пустой результат — это 200 и пустой массив, а не 404: коллекция существует, просто в ней ничего нет.","Пагинация: offset (page/size) проста, но медленна на больших сдвигах и «прыгает» при вставках; cursor (after=…) стабильнее."],
+ p:["Debounce ~300 мс и отмена предыдущего запроса (AbortController), иначе старый ответ придёт позже нового — race condition.","Кириллица и пробелы в URL → URL-encoding.","Поиск по LIKE '%…%' не использует индекс → полнотекстовый поиск (Elasticsearch, pg_trgm).","Популярные запросы кэшировать, ограничить size (не отдавать 10 000 записей)."]},
+filters:{t:"Город и дата",q:["Где хранить выбранный город?","В каком формате передавать дату?","Что с часовыми поясами?"],
+ a:{m:"GET",u:"/api/v1/cities  ·  /api/v1/movies?city=haifa&date=2026-11-29",
+  pr:[["city","string","slug или id города"],["date","YYYY-MM-DD","локальная дата кинотеатра"]],b:"Нет",
+  r:'200 OK\n[{"id": "haifa", "name": "Хайфа", "timezone": "Asia/Jerusalem"}]',c:["200","400 — неверный формат даты"]},
+ th:["Выбор города: query-параметр + localStorage/cookie для гостя, в профиле — для авторизованного. Можно предложить по геолокации, но с подтверждением.","Даты — ISO 8601. Время сеанса на бэке хранить в UTC, показывать в часовом поясе кинотеатра (не пользователя!).","Справочник городов почти не меняется — длинный TTL в кэше."],
+ p:["Пользователь в другом часовом поясе видит не то время сеанса.","«Сегодня» после полуночи: ночной сеанс 00:30 относится к какому дню?"]},
+login:{t:"Вход и гостевая покупка",q:["Нужна ли регистрация для покупки?","Как устроена аутентификация?","Чем 401 отличается от 403?"],
+ a:{m:"POST",u:"/api/v1/auth/login",pr:[],b:'{\n  "email": "anna@example.com",\n  "password": "••••••"\n}',
+  r:'200 OK\n{"accessToken": "eyJ…", "expiresIn": 900, "refreshToken": "…"}',c:["200","400","401 — неверные данные","429 — подбор пароля"]},
+ th:["Логин — POST: пароль никогда не в URL (логи, история браузера).","JWT access-токен короткоживущий (минуты), refresh-токен — долгий, хранится в httpOnly cookie.","Гостевая покупка снижает отток: заказ привязывается к email, доступ к нему — по токену из письма.","401 — «кто ты?» (нет/просрочен токен). 403 — «знаю тебя, но нельзя» (нет роли)."],
+ p:["Слияние гостевых заказов с аккаунтом после регистрации.","Брутфорс → rate limit, капча, блокировка."]},
+movie:{t:"Карточка фильма",q:["Как получить данные фильма?","Что и как кэшировать?","Откуда берутся данные о фильмах?"],
+ a:{m:"GET",u:"/api/v1/movies/{movieId}",pr:[["movieId","path, int","id фильма"]],b:"Нет",
+  r:'200 OK\nCache-Control: public, max-age=3600\nETag: "v7"\n{\n  "id": 101, "title": "Дюна 3", "durationMin": 166,\n  "ageRating": "12+", "description": "…", "posterUrl": "…"\n}',c:["200","304 Not Modified (ETag совпал)","404"]},
+ th:["Данные о фильмах меняются редко → кэш на всех уровнях: CDN, браузер (Cache-Control, ETag), Redis.","Постеры — через CDN, в нескольких размерах (webp), lazy loading.","Источник — интеграция с дистрибьютором/ERP: импорт по расписанию, сопоставление по external_id."],
+ p:["Инвалидация: контент-менеджер поменял описание, а в CDN старая версия → версионирование URL или purge.","Возрастной рейтинг — юридически значимое поле."]},
+sessions:{t:"Сеансы фильма",q:["Какой запрос для списка сеансов?","Какие параметры?","Можно ли кэшировать «осталось мало мест»?","Что делать с сеансом, который уже начался?"],
+ a:{m:"GET",u:"/api/v1/movies/{movieId}/sessions?date=2026-11-29&cinemaId=3",
+  pr:[["movieId","path","фильм"],["date","query, YYYY-MM-DD","день"],["cinemaId","query","кинотеатр (опц.)"],["format","query","2D | 3D | IMAX (опц.)"]],b:"Нет",
+  r:'200 OK\n[\n  {"id": 5501, "startTime": "2026-11-29T17:40:00Z",\n   "hallName": "Зал 2", "format": "IMAX", "priceFrom": 42,\n   "availability": "FEW_LEFT"}\n]',c:["200","404 — нет такого фильма"]},
+ th:["Время — в UTC, отображение в зоне кинотеатра.","availability (AVAILABLE / FEW_LEFT / SOLD_OUT) — приблизительный индикатор: его можно кэшировать на 30–60 с. Точная занятость — только на схеме зала.","Продажу закрываем за N минут до начала — бизнес-правило, проверяется на бэке."],
+ p:["Сеанс отменили (импорт из ERP) → событие SessionCancelled → возвраты и уведомления всем купившим.","Сеансы через полночь и смена дня."]},
+seatmap:{t:"Схема зала",q:["Одним запросом отдать схему и занятость или двумя?","Как показывать, что место только что заняли?","Polling или WebSocket?","Что кэшировать?"],
+ a:{m:"GET",u:"/api/v1/halls/{hallId}/layout   +   /api/v1/sessions/{sessionId}/seats",
+  pr:[["hallId","path","раскладка зала — меняется редко"],["sessionId","path","статусы мест на сеансе"]],b:"Нет",
+  r:'GET /halls/2/layout → 200, Cache-Control: max-age=86400\n{"rows":[{"row":1,"seats":[{"id":"1-1","x":0,"type":"STANDARD"}…]}]}\n\nGET /sessions/5501/seats → 200, Cache-Control: no-store\n{"seats":[{"id":"1-1","status":"SOLD"},{"id":"1-2","status":"FREE"}…],\n "prices":{"STANDARD":42,"VIP":65}, "version": 1842}',c:["200","404 — сеанс не найден","410 — продажа закрыта"]},
+ th:["Разделяем статику и динамику: раскладка зала кэшируется надолго, статусы — нет (или 2–5 секунд).","Обновление: polling раз в 5–10 с (просто), SSE/WebSocket (реальное время, дороже). Можно WebSocket только для популярных сеансов.","Можно отдавать дельту: «изменения после version 1842»."],
+ p:["Схема всегда может устареть — фронт лишь для UX, окончательная проверка при бронировании на бэке.","Большой зал (IMAX на 500 мест) — объём ответа, сжатие gzip.","Доступность: места для людей на колясках, навигация с клавиатуры."]},
+seatpick:{t:"Выбор мест (клики)",q:["Дёргать бэк на каждый клик по месту?","Какие бизнес-правила выбора есть?","Где валидировать?"],
+ a:{m:"none",u:"Вариант А: выбор локально → один POST /holds по кнопке.   Вариант Б: PUT /holds/{holdId}/seats на каждый клик.",pr:[],b:"—",r:"—",c:[]},
+ th:["Вариант А: меньше нагрузки, но конфликт обнаружится только при нажатии «Забронировать».","Вариант Б (как в крупных сервисах): место держится сразу, UX лучше, но нагрузка выше — нужен Redis.","Правила: не больше 10 мест в заказе, нельзя оставлять одно пустое место между занятыми, VIP по другой цене, места для людей на колясках.","Валидация на фронте — ради удобства, на бэке — обязательно (фронт можно обойти через Postman)."],
+ p:["Цена считается только на сервере — никогда не принимаем сумму от клиента.","Боты скупают места на премьеры → лимиты на пользователя, капча, виртуальная очередь."]},
+hold:{t:"Кнопка «Забронировать»",q:["Какой метод: POST или PUT? Почему?","Что в URL, что в теле, что в заголовках?","Как не продать одно место двоим?","Что вернуть, если одно из трёх мест уже заняли?"],
+ a:{m:"POST",u:"/api/v1/sessions/{sessionId}/holds",
+  pr:[["sessionId","path","сеанс"],["Authorization","header","Bearer JWT или гостевой токен"],["Idempotency-Key","header","uuid — защита от двойного клика"]],
+  b:'{\n  "seatIds": ["7-5", "7-6"]\n}',
+  r:'201 Created\nLocation: /api/v1/holds/h_93f1\n{\n  "holdId": "h_93f1", "expiresAt": "2026-11-29T08:15:00Z",\n  "serverTime": "2026-11-29T08:00:00Z",\n  "seats": [{"id":"7-5","price":42},{"id":"7-6","price":42}],\n  "total": 84, "currency": "ILS"\n}\n\n409 Conflict\n{"error":"SEATS_TAKEN","conflictSeatIds":["7-6"]}',
+  c:["201 Created","409 — место уже занято","422 — нарушено правило (одиночное место, >10)","410 — продажа на сеанс закрыта"]},
+ th:["POST — создаём новый ресурс (hold), id генерирует сервер. PUT подходит, если клиент знает id и заменяет ресурс целиком.","Атомарность: бронируем все места или ни одного — в одной транзакции.","Защита от двойной продажи: Redis SET seat:{session}:{seat} NX EX 900 → быстро; в БД UNIQUE(session_id, seat_id) или SELECT … FOR UPDATE / оптимистичная блокировка по version → надёжно.","TTL брони 10–15 мин. По истечении фоновая задача освобождает места (HELD → FREE)."],
+ p:["Двойной клик → два hold'а: Idempotency-Key или блокировка кнопки + проверка на бэке.","Частичный успех недопустим — пользователь не поймёт, что он купил.","Пользователь ушёл со страницы → DELETE /holds/{id}, иначе места висят до TTL."]},
+timer:{t:"Таймер брони",q:["Кто считает 15 минут — фронт или бэк?","Что будет, если у пользователя сбиты часы?","Что происходит, когда время вышло?"],
+ a:{m:"GET",u:"/api/v1/holds/{holdId}",pr:[["holdId","path","бронь"]],b:"Нет",
+  r:'200 OK\n{"holdId":"h_93f1","status":"ACTIVE",\n "expiresAt":"2026-11-29T08:15:00Z","serverTime":"2026-11-29T08:03:12Z"}\n\n410 Gone — бронь истекла',c:["200","404","410 Gone — бронь истекла"]},
+ th:["Истина — на сервере: он возвращает expiresAt. Фронт только рисует обратный отсчёт.","Чтобы не зависеть от часов клиента, сервер отдаёт serverTime, фронт считает смещение.","Освобождение мест: TTL в Redis + фоновый job в БД, или отложенное сообщение в очереди."],
+ p:["Вкладка «уснула» в фоне — таймер JS отстаёт, при возвращении пересчитать по expiresAt.","Оплата началась на 14:59, а закончилась после TTL → либо продлевать hold на время оплаты, либо авто-возврат."]},
+contacts:{t:"Контактные данные",q:["Куда передаём email и телефон — в параметры или тело?","Какие требования к персональным данным?","Нужна ли проверка телефона?"],
+ a:{m:"POST",u:"/api/v1/orders  (поля внутри тела)",pr:[],b:'{\n  "holdId": "h_93f1",\n  "customer": {"email": "anna@example.com", "phone": "+972500000000"}\n}',r:"см. кнопку «Оплатить»",c:[]},
+ th:["Персональные данные — только в теле запроса и только по HTTPS. Никогда в URL: он оседает в логах, истории, у прокси.","Нефункциональные требования: маскирование в логах, срок хранения, согласие на обработку, GDPR / местный закон о персональных данных.","Валидация формата email/телефона (E.164) на фронте и на бэке."],
+ p:["Опечатка в email → билет не дошёл: показать билет на сайте и дать отправить повторно.","Подтверждение телефона по SMS-коду (OTP) добавляет трение — нужно ли бизнесу?"]},
+promo:{t:"Промокод",q:["Какой метод для проверки промокода — GET или POST?","Где пересчитывается цена?","Как защититься от перебора кодов?"],
+ a:{m:"POST",u:"/api/v1/holds/{holdId}/promo-code",pr:[["holdId","path","к какой брони применяем"]],b:'{\n  "code": "KINO10"\n}',
+  r:'200 OK\n{"code":"KINO10","discount":8.4,"total":75.6}\n\n422 {"error":"PROMO_EXPIRED"}',c:["200","404 — кода нет","422 — истёк / не подходит к сеансу / уже использован","429 — перебор"]},
+ th:["POST, потому что применение меняет состояние корзины, и код не должен оседать в логах URL. GET /promo-codes/{code} допустим только для «проверить, существует ли».","Скидку и итоговую сумму считает только сервер.","Правила: срок действия, лимит использований, только определённые фильмы/дни, не суммируется с другими акциями."],
+ p:["Перебор кодов → rate limit на пользователя и IP, капча.","Одноразовый код применили в двух вкладках одновременно → race condition, нужна блокировка/UNIQUE."]},
+pay:{t:"Кнопка «Оплатить»",q:["Какой запрос создаёт заказ?","Что в теле, что в заголовках?","Пользователь нажал кнопку дважды — что будет?","Можно ли передавать сумму с фронта?"],
+ a:{m:"POST",u:"/api/v1/orders",pr:[["Idempotency-Key","header","uuid, генерирует фронт один раз на попытку"],["Authorization","header","токен пользователя / гостя"]],
+  b:'{\n  "holdId": "h_93f1",\n  "customer": {"email": "anna@example.com", "phone": "+972500000000"},\n  "promoCode": "KINO10",\n  "returnUrl": "https://kino.example/orders/result"\n}',
+  r:'201 Created\n{\n  "orderId": "ord_5512",\n  "status": "PENDING_PAYMENT",\n  "total": 75.6, "currency": "ILS",\n  "paymentUrl": "https://pay.paygate.example/checkout/pi_8f3a"\n}',
+  c:["201","200 — тот же ответ на повтор с тем же Idempotency-Key","410 — бронь истекла","409 — заказ по этой брони уже создан"]},
+ th:["Idempotency-Key: сервер хранит ключ → результат; повторный запрос возвращает тот же заказ, второй не создаётся.","Сумму не передаём — сервер пересчитывает по holdId и промокоду.","Внутри: Booking создаёт заказ (PENDING_PAYMENT) → Payment svc создаёт платёж у шлюза → возвращаем paymentUrl → редирект."],
+ p:["Шлюз ответил таймаутом — платёж создан или нет? Повтор с тем же ключом у провайдера + проверка статуса.","Бронь истекла, пока пользователь заполнял форму."]},
+gateway:{t:"Платёжный шлюз",q:["Почему данные карты вводятся не на нашем сайте?","Как мы узнаём, что оплата прошла?","Что, если пользователь закрыл вкладку после оплаты?","Как защитить webhook?"],
+ a:{m:"POST",u:"/api/v1/webhooks/payments   (вызывает шлюз, а не наш фронт)",pr:[["X-Signature","header","HMAC-подпись тела секретом"]],
+  b:'{\n  "eventId": "evt_771",\n  "type": "payment.succeeded",\n  "paymentId": "pi_8f3a",\n  "orderId": "ord_5512",\n  "amount": 75.6, "currency": "ILS"\n}',
+  r:"200 OK — быстро, без тела. Обработка — асинхронно через очередь.",c:["200 — принято (и для дубликата тоже!)","400/401 — неверная подпись","5xx — шлюз повторит позже"]},
+ th:["Карта вводится у провайдера (redirect / iframe) → мы не храним и не видим номер карты, требования PCI DSS к нам минимальны. 3-D Secure — у провайдера.","Результат приходит webhook'ом от шлюза. returnUrl — только чтобы вернуть пользователя, ему не доверяем.","Идемпотентность по eventId / paymentId: повторный webhook ничего не меняет.","Webhook не пришёл → polling статуса у шлюза + ежедневная сверка (reconciliation) с реестром платежей."],
+ p:["События приходят не по порядку (refunded раньше succeeded).","Endpoint публичный → проверка подписи, whitelist IP, защита от replay (timestamp).","Деньги списаны, а места уже не наши → автоматический возврат и письмо."]},
+status:{t:"Статус заказа",q:["Как страница узнаёт, что оплата прошла?","Почему статус сначала «ожидание»?","Что делать, если подтверждение долго не приходит?"],
+ a:{m:"GET",u:"/api/v1/orders/{orderId}",pr:[["orderId","path","заказ"]],b:"Нет",
+  r:'200 OK\n{"orderId":"ord_5512","status":"PAID",\n "tickets":[{"id":"t_1","seat":"7-5","qr":"…"}]}',c:["200","403 — чужой заказ","404"]},
+ th:["Пользователь вернулся с returnUrl раньше, чем пришёл webhook → статус PENDING_PAYMENT, фронт опрашивает каждые 2–3 с (или SSE).","Статусы заказа: CREATED → PENDING_PAYMENT → PAID → REFUNDED; ветки EXPIRED и FAILED.","Билет (QR) выдаётся только в статусе PAID, письмо отправляет Notification-сервис по событию."],
+ p:["Нельзя показывать «Успех» по параметру ?status=success в returnUrl — его легко подделать.","После N секунд — «Мы пришлём билет на почту», не держать пользователя вечно."]},
+refund:{t:"Возврат билета",q:["Какой метод: DELETE или POST?","Синхронно или асинхронно?","Какие бизнес-правила?"],
+ a:{m:"POST",u:"/api/v1/orders/{orderId}/refunds",pr:[["orderId","path","заказ"],["Idempotency-Key","header","защита от повторного возврата"]],
+  b:'{\n  "ticketIds": ["t_1"],\n  "reason": "CUSTOMER_REQUEST"\n}',
+  r:'202 Accepted\n{"refundId":"rf_31","status":"PROCESSING","amount":42}',c:["202 Accepted","409 — уже возвращён","422 — до сеанса меньше N часов"]},
+ th:["POST, а не DELETE: возврат — новая сущность/процесс со своей историей, билет и заказ не удаляются физически.","202 Accepted: возврат денег делает шлюз, это асинхронно. Места → FREE после подтверждения.","Правила: не позже чем за N часов до сеанса, частичный возврат (1 из 3 билетов), промокод при частичном возврате."],
+ p:["Частичный возврат при скидке — как делить скидку?","Билет уже отсканирован на входе — возврат запрещён.","Оффлайн-покупка в кассе: возврат наличными, а не через шлюз."]}
+};
+
+const movies=[{id:101,t:"Дюна 3",g:"фантастика · 2 ч 46 мин · 12+",c:"linear-gradient(160deg,#c9772f,#3a1a0c)",f:"IMAX"},{id:102,t:"Тихая гавань",g:"драма · 1 ч 58 мин · 16+",c:"linear-gradient(160deg,#2f6f8e,#0d1d2a)",f:"2D"},{id:103,t:"Лисёнок и маяк",g:"мультфильм · 1 ч 32 мин · 0+",c:"linear-gradient(160deg,#e3a43a,#7b2d18)",f:"3D"},{id:104,t:"Ночной рейс",g:"триллер · 2 ч 05 мин · 18+",c:"linear-gradient(160deg,#5a2a6e,#120818)",f:"2D"}];
+const times=[["11:20","от 38 ₪",""],["14:50","от 42 ₪",""],["19:40","мало мест","few"],["22:15","от 42 ₪",""]];
+const stepNames=["1. Афиша","2. Места","3. Оформление","4. Оплата","5. Билет"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cur=null, sel=new Set(), total=0, tmr=null, disc=0;
+
+$("#steps").innerHTML=stepNames.map((n,i)=>`<button data-s="${i}" class="${i?'':'on'}">${n}</button>`).join("");
+function go(i){document.querySelectorAll(".screen").forEach((s,k)=>s.classList.toggle("on",k==i));document.querySelectorAll("#steps button").forEach((b,k)=>b.classList.toggle("on",k==i));window.scrollTo(0,0)}
+$("#steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b){if(+b.dataset.s>=1&&!cur)pick(0,2);go(+b.dataset.s)}});
+
+$("#movies").innerHTML=movies.map((m,i)=>`<article class="mv"><div class="poster" style="background:${m.c}" ${i==0?'data-hint="movie"':''}><small>${m.f}</small>${m.t}</div><div class="mvb"><div class="meta">${m.g}</div><div class="times" ${i==0?'data-hint="sessions"':''}>${times.map((t,k)=>`<button class="tm ${t[2]}" data-m="${i}" data-t="${k}">${t[0]}<span>${t[1]}</span></button>`).join("")}</div></div></article>`).join("");
+$("#movies").addEventListener("click",e=>{const b=e.target.closest(".tm");if(b){pick(+b.dataset.m,+b.dataset.t);go(1)}});
+
+const sold=new Set(["1-4","1-5","2-6","2-7","3-3","4-8","4-9","4-10","5-5","5-6","6-2","6-11","7-7","8-4","8-5"]);
+function pick(m,t){cur={m:movies[m],t:times[t][0]};sel.clear();$("#s1t").textContent=cur.m.t;$("#s1m").textContent=`Сегодня, ${cur.t} · Зал 2 · ${cur.m.f}`;drawHall();upd()}
+function drawHall(){let h="";for(let r=1;r<=8;r++){h+=`<div class="row"><i>${r}</i>`;for(let s=1;s<=12;s++){const id=r+"-"+s;const vip=r>=7;h+=(s==7?'<span class="gap"></span>':'')+`<button class="st ${vip?'vip':''} ${sold.has(id)?'sold':''} ${sel.has(id)?'sel':''}" data-id="${id}" aria-label="Ряд ${r}, место ${s}" ${sold.has(id)?'disabled':''}>${s}</button>`}h+=`<i>${r}</i></div>`}$("#rows").innerHTML=h}
+$("#rows").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b||b.disabled)return;const id=b.dataset.id;if(sel.has(id))sel.delete(id);else if(sel.size<10)sel.add(id);b.classList.toggle("sel",sel.has(id));upd()});
+const price=id=>+id.split("-")[0]>=7?65:42;
+function upd(){const a=[...sel];total=a.reduce((s,id)=>s+price(id),0);$("#selList").innerHTML=a.length?a.map(id=>{const[r,s]=id.split("-");return`<div class="line"><span>Ряд ${r}, место ${s}</span><b>${price(id)} ₪</b></div>`}).join(""):'<p class="meta">Выберите места на схеме зала</p>';$("#sum").textContent=total+" ₪";$("#holdBtn").disabled=!a.length}
+function sum2(){const t=(total-disc).toFixed(disc?1:0);$("#sum2").innerHTML=`<div class="line"><span>${esc(cur.m.t)}, ${cur.t}</span></div>`+[...sel].map(id=>{const[r,s]=id.split("-");return`<div class="line"><span>Ряд ${r}, место ${s}</span><b>${price(id)} ₪</b></div>`}).join("")+(disc?`<div class="line"><span>Промокод</span><b>−${disc.toFixed(1)} ₪</b></div>`:"")+`<div class="total"><span>Итого</span><span>${t} ₪</span></div>`;$("#payAmt").textContent=t+" ₪"}
+$("#holdBtn").addEventListener("click",()=>{disc=0;$("#promoMsg").textContent="";sum2();go(2);let left=900;clearInterval(tmr);const tick=()=>{$("#clock").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(left--<=0){clearInterval(tmr);$("#clock").textContent="00:00 — бронь истекла"}};tick();tmr=setInterval(tick,1000)});
+$("#back").addEventListener("click",()=>go(1));
+$("#promoBtn").addEventListener("click",()=>{const c=$("#promo").value.trim().toUpperCase();if(c==="KINO10"){disc=total*.1;$("#promoMsg").textContent="Скидка 10% применена (пересчитано на сервере)"}else{disc=0;$("#promoMsg").textContent=c?"422 PROMO_NOT_FOUND — попробуйте KINO10":""}sum2()});
+$("#orderForm").addEventListener("submit",e=>{e.preventDefault();$("#gwPay").textContent="Оплатить "+$("#payAmt").textContent;go(3)});
+$("#gwPay").addEventListener("click",()=>{clearInterval(tmr);go(4);const st=$("#stat");st.className="status";st.innerHTML='<span class="dot"></span>PENDING_PAYMENT · ждём подтверждения банка…';$("#tkTitle").textContent=cur.m.t;$("#tkInfo").innerHTML=`Сегодня, ${cur.t} · Зал 2<br>`+[...sel].map(id=>{const[r,s]=id.split("-");return`Ряд ${r}, место ${s}`}).join(" · ")+"<br>Заказ ord_5512";$("#refMsg").textContent="";drawQR(false);setTimeout(()=>{st.className="status paid";st.textContent="PAID · webhook получен, билеты выпущены";drawQR(true)},2500)});
+$("#refund").addEventListener("click",()=>{$("#refMsg").textContent="202 Accepted · возврат rf_31 в статусе PROCESSING, деньги вернутся через шлюз"});
+function drawQR(on){let h=`<rect width="21" height="21" fill="#fff"/>`;if(on){let x=7;for(let r=0;r<21;r++)for(let c=0;c<21;c++){x=(x*1103515245+12345)&0x7fffffff;const f=(r<7&&c<7)||(r<7&&c>13)||(r>13&&c<7);if(f){const rr=r%14,cc=c%14;if(rr==0||rr==6||cc==0||cc==6||(rr>1&&rr<5&&cc>1&&cc<5))h+=`<rect x="${c}" y="${r}" width="1" height="1" fill="#1a0d12"/>`}else if(x%3==0)h+=`<rect x="${c}" y="${r}" width="1" height="1" fill="#1a0d12"/>`}}else h+=`<text x="10.5" y="11.5" font-size="2.2" text-anchor="middle" fill="#888">ожидание</text>`;$("#qr").innerHTML=h}
+
+/* hints */
+document.querySelectorAll("[data-hint]").forEach(el=>{const b=document.createElement("button");b.className="q";b.type="button";b.textContent="?";b.dataset.open=el.dataset.hint;b.setAttribute("aria-label","Разбор: "+H[el.dataset.hint].t);el.appendChild(b)});
+new MutationObserver(()=>{document.querySelectorAll("[data-hint]").forEach(el=>{if(!el.querySelector(":scope>.q")){const b=document.createElement("button");b.className="q";b.type="button";b.textContent="?";b.dataset.open=el.dataset.hint;el.appendChild(b)}})}).observe($("main"),{childList:true,subtree:true});
+const tip=$("#tip");let hideT=null,tipKey=null;
+function showTip(el){if(document.body.classList.contains("nohints"))return;clearTimeout(hideT);const k=el.dataset.hint,d=H[k];tipKey=k;tip.innerHTML=`<h4>${esc(d.t)}</h4><ul>${d.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ul><p>Нажмите — откроется разбор →</p>`;tip.classList.add("on");const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=Math.min(Math.max(12,r.left),innerWidth-tw-12),y=r.bottom+10;if(y+th>innerHeight-10)y=Math.max(10,r.top-th-10);tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){hideT=setTimeout(()=>tip.classList.remove("on"),220)}
+document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-hint]");if(el&&!el.contains(e.relatedTarget))showTip(el)});
+document.addEventListener("mouseout",e=>{const el=e.target.closest("[data-hint]");if(el&&!el.contains(e.relatedTarget))hideTip()});
+tip.addEventListener("mouseenter",()=>clearTimeout(hideT));tip.addEventListener("mouseleave",hideTip);
+tip.addEventListener("click",()=>open(tipKey));
+document.addEventListener("click",e=>{const b=e.target.closest(".q");if(b){e.preventDefault();e.stopPropagation();open(b.dataset.open)}},true);
+$("#hints").addEventListener("change",e=>{document.body.classList.toggle("nohints",!e.target.checked);tip.classList.remove("on")});
+
+const dr=$("#drawer"),ov=$("#ov");
+function open(k){const d=H[k];tip.classList.remove("on");let a="";
+ if(d.a){const x=d.a;a=`<div class="blk"><h3>Ответ: запрос</h3><div class="ep"><span class="m ${x.m}">${x.m=="none"?"—":x.m}</span><span>${esc(x.u)}</span></div>`+
+ (x.pr.length?`<div class="sub">Параметры и заголовки</div><table><tr><th>Имя</th><th>Тип / где</th><th>Зачем</th></tr>${x.pr.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join("")}</table>`:"")+
+ `<div class="sub">Тело запроса</div><pre>${esc(x.b)}</pre><div class="sub">Ответ</div><pre>${esc(x.r)}</pre>`+(x.c.length?`<div class="sub">Коды ответа</div><div class="codes">${x.c.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:"")+`</div>`}
+ dr.innerHTML=`<div class="dh"><h2>${esc(d.t)}</h2><button class="x" id="cls" aria-label="Закрыть">✕</button></div><div class="blk"><h3>Вопросы интервьюера</h3><ol>${d.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div><button class="reveal" id="rv">Показать ответы и теорию</button><div id="ans" hidden>${a}<div class="blk"><h3>Теория</h3><ul>${d.th.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div><div class="blk pit"><h3>Подводные камни</h3><ul>${d.p.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>`;
+ dr.classList.add("on");ov.classList.add("on");dr.setAttribute("aria-hidden","false");dr.scrollTop=0;$("#cls").focus();
+ $("#rv").onclick=()=>{$("#ans").hidden=false;$("#rv").remove()};$("#cls").onclick=close}
+function close(){dr.classList.remove("on");ov.classList.remove("on");dr.setAttribute("aria-hidden","true")}
+ov.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-d]").forEach(x=>x.classList.remove("on"));b.classList.add("on")}));
+pick(0,2);
+}
+</script>
+</body>
+</html>
