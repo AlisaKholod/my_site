@@ -23,7 +23,7 @@
 ## Аналитика (GoatCounter)
 
 1. Зарегистрироваться на goatcounter.com и выбрать имя.
-2. В каждом `.html` найти комментарий «Аналитика GoatCounter», заменить `ВАШЕ_ИМЯ` и убрать `<!--` и `-->`.
+2. Счётчик `kholodilova` подключён во всех `.html`.
 
 Клики по Telegram, Email, LinkedIn и кнопкам услуг уже размечены атрибутами `data-goatcounter-click`.
 
